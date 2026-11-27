@@ -10,6 +10,10 @@ const CACHE_FILE = path.join(ENDPOINT_DIR, "cache", "earth-images.json");
 const CACHE_IMAGES_DIR = path.join(ENDPOINT_DIR, "cache", "images");
 const CACHE_DURATION = 12 * 60 * 60 * 1000; // 12 hours in milliseconds
 
+// NASA EPIC is served directly from GSFC (no API key needed). The old
+// api.nasa.gov/EPIC mirror's image list endpoint no longer works.
+const EPIC_BASE_URL = "https://epic.gsfc.nasa.gov";
+
 // Ensure cache directories exist
 const ensureCacheDir = () => {
   const cacheDir = path.dirname(CACHE_FILE);
@@ -142,7 +146,6 @@ const refreshCacheInBackground = async () => {
     const imagesWithUrls = [];
     const successfullyDownloadedIds = [];
     const downloadedImages = []; // Track temp files and their final names
-    const NASA_API_KEY = process.env.NASA_API_KEY;
 
     for (const img of data) {
       try {
@@ -153,7 +156,7 @@ const refreshCacheInBackground = async () => {
         const day = String(date.getDate()).padStart(2, "0");
 
         // Construct NASA image URL
-        const nasaImageUrl = `https://api.nasa.gov/EPIC/archive/natural/${year}/${month}/${day}/png/${img.image}.png?api_key=${NASA_API_KEY}`;
+        const nasaImageUrl = `${EPIC_BASE_URL}/archive/natural/${year}/${month}/${day}/png/${img.image}.png`;
 
         // Download and cache the image with temporary filename
         const originalFilename = `${img.image}.png`;
@@ -200,12 +203,6 @@ const refreshCacheInBackground = async () => {
 
 // Fetch fresh data from NASA API and cache images (synchronous version for initial load)
 const fetchEarthImages = async (retryCount = 3, retryDelay = 2000) => {
-  const NASA_API_KEY = process.env.NASA_API_KEY;
-
-  if (!NASA_API_KEY) {
-    throw new Error("NASA API key is not configured");
-  }
-
   let lastError;
 
   for (let attempt = 1; attempt <= retryCount; attempt++) {
@@ -215,7 +212,7 @@ const fetchEarthImages = async (retryCount = 3, retryDelay = 2000) => {
       );
 
       const response = await fetch(
-        `https://api.nasa.gov/EPIC/api/natural/images?api_key=${NASA_API_KEY}`,
+        `${EPIC_BASE_URL}/api/natural`,
         {
           timeout: 10000, // 10 second timeout
           headers: {
@@ -271,7 +268,6 @@ const processEarthImagesData = async (retryCount = 3, retryDelay = 2000) => {
 
   // Process images and download them
   const imagesWithUrls = [];
-  const NASA_API_KEY = process.env.NASA_API_KEY;
 
   for (const img of data) {
     try {
@@ -282,7 +278,7 @@ const processEarthImagesData = async (retryCount = 3, retryDelay = 2000) => {
       const day = String(date.getDate()).padStart(2, "0");
 
       // Construct NASA image URL
-      const nasaImageUrl = `https://api.nasa.gov/EPIC/archive/natural/${year}/${month}/${day}/png/${img.image}.png?api_key=${NASA_API_KEY}`;
+      const nasaImageUrl = `${EPIC_BASE_URL}/archive/natural/${year}/${month}/${day}/png/${img.image}.png`;
 
       // Download and cache the image (synchronous version uses direct filenames)
       const filename = `${img.image}.png`;

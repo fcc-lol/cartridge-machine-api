@@ -66,7 +66,7 @@ const RADIUS_UNIT = "km";
 const kmToDegrees = (km) => km / 111;
 const SATELLITE_RADIUS_DEGREES = kmToDegrees(SATELLITE_RADIUS_KM);
 
-// Fetch Satellite data from space-api.danmade.app
+// Fetch Satellite data from space-api.fcc.lol
 const fetchSatelliteData = async () => {
   const FCC_STUDIO_LAT = process.env.FCC_STUDIO_LAT;
   const FCC_STUDIO_LON = process.env.FCC_STUDIO_LON;
@@ -75,7 +75,7 @@ const fetchSatelliteData = async () => {
     throw new Error("FCC Studio coordinates are not configured");
   }
 
-  const apiUrl = `https://space-api.danmade.app/satellites-above?lat=${FCC_STUDIO_LAT}&lon=${FCC_STUDIO_LON}&radius=${SATELLITE_RADIUS_DEGREES}`;
+  const apiUrl = `https://space-api.fcc.lol/satellites-above?lat=${FCC_STUDIO_LAT}&lon=${FCC_STUDIO_LON}&radius=${SATELLITE_RADIUS_DEGREES}`;
 
   const response = await fetch(apiUrl);
 
@@ -128,7 +128,7 @@ router.get("/", async (req, res) => {
           value: SATELLITE_RADIUS_KM,
           unit: RADIUS_UNIT
         },
-        source: "space-api.danmade.app"
+        source: "space-api.fcc.lol"
       }
     });
   } catch (error) {
